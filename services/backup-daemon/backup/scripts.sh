@@ -201,7 +201,8 @@ restore_user_databases() {
     use_gzip=false
     if [[ "$archiveFormat" == "gzip-folder" ]]; then
         while read -r dir; do
-            if find "$dir" -maxdepth 1 -type f -name "*.bson.gz" | grep -q .; then
+            # No "| grep -q .": grep exits on first match, find gets SIGPIPE and pipefail makes the check false
+            if [[ -n "$(find "$dir" -maxdepth 1 -type f -name '*.bson.gz')" ]]; then
                 use_gzip=true
                 break
             fi
@@ -329,7 +330,7 @@ restore_admin_database() {
 
     is_gzip_backup=false
     if [[ "$archiveFormat" == "gzip-folder" ]]; then
-        if find "$vault/admin" -type f -name "*.bson.gz" | grep -q .; then
+        if [[ -n "$(find "$vault/admin" -type f -name '*.bson.gz')" ]]; then
             is_gzip_backup=true
         fi
     fi
