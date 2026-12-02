@@ -43,7 +43,12 @@ rules:
   - apiGroups:
       - netcracker.com
     resources:
-      - '*'
+      - mongodbdeployments
+      - mongodbdeployments/status
+      - mongodbdeployments/finalizers
+      - mongodbsupplservices
+      - mongodbsupplservices/status
+      - mongodbsupplservices/finalizers
     verbs:
       - get
       - list
