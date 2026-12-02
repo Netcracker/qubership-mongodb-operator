@@ -201,7 +201,6 @@ restore_user_databases() {
     use_gzip=false
     if [[ "$archiveFormat" == "gzip-folder" ]]; then
         while read -r dir; do
-            # No "| grep -q .": grep exits on first match, find gets SIGPIPE and pipefail makes the check false
             if [[ -n "$(find "$dir" -maxdepth 1 -type f -name '*.bson.gz')" ]]; then
                 use_gzip=true
                 break
