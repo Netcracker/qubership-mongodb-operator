@@ -6,10 +6,11 @@ targets:
   - copilot
   - cursor
 dependencies:
-  apm: []
+  apm:
+    - Netcracker/platform-ci-toolkit/agent-packages/openspec
   mcp: []
 includes: auto
 scripts: {}
 devDependencies:
   apm:
-  - ./agent-packages/troubleshoot-mongodb/
+    - ./agent-packages/troubleshoot-mongodb/
