@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/url"
 	"regexp"
 	"strconv"
 	"strings"
@@ -207,8 +208,8 @@ func (r *MongoUtilsHelperImpl) GetOplogSizes(replKey string, shardsCount int, cr
 			r.Cmd = fmt.Sprintf(
 				MongoCMDAuthTemplate,
 				MongoBinary(dockerImage),
-				string(creds.Data[Username]),
-				string(creds.Data[Password]),
+				url.QueryEscape(string(creds.Data[Username])),
+				url.QueryEscape(string(creds.Data[Password])),
 				AuthDB,
 			)
 			output, err := r.RunOnMongoPod(&pod, opLogCmd)
@@ -416,7 +417,24 @@ func (r *MongoUtilsHelperImpl) CreateRole(authDB, role, privileges, roles string
 	return nil
 }
 
+// escapeMongoPassword escapes a password before it is interpolated into a JS single-quoted string literal
+func escapeMongoPassword(password string) string {
+	password = strings.ReplaceAll(password, `\`, `\\`)
+	password = strings.ReplaceAll(password, `'`, `\'`)
+
+	var escaped strings.Builder
+	for _, ch := range password {
+		switch ch {
+		case '\\', '$', '`', '"':
+			escaped.WriteByte('\\')
+		}
+		escaped.WriteRune(ch)
+	}
+	return escaped.String()
+}
+
 func (r *MongoUtilsHelperImpl) CreateUser(authDB, user, pass, role string, force, inMonogs, inShards bool, shardsCound int) error {
+	pass = escapeMongoPassword(pass)
 	command := fmt.Sprintf(CreateORUpdateUserPattern, authDB, user, pass, role)
 	if force {
 		command = CreateUserForMongoReplicaCommand(authDB, user, pass, role)
@@ -439,7 +457,7 @@ func (r *MongoUtilsHelperImpl) CreateUser(authDB, user, pass, role string, force
 
 func (r *MongoUtilsHelperImpl) UpdateRootPassword(authDB, username, oldPassword, newPassword string, inMonogs, inShards bool, shardsCound int) error {
 	// "db.getSiblingDB('%s').UpdateUser('%s', {pwd: '%s'})"
-	command := fmt.Sprintf(UpdateRootPassword, authDB, username, newPassword)
+	command := fmt.Sprintf(UpdateRootPassword, authDB, username, escapeMongoPassword(newPassword))
 
 	if inMonogs {
 		_, err := r.RunOnMongos(command)

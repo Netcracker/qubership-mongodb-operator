@@ -141,3 +141,26 @@ func TestGetCNFReplicaSetHostNames(t *testing.T) {
 		})
 	}
 }
+
+func TestEscapeMongoPassword(t *testing.T) {
+	tests := []struct {
+		name string
+		in   string
+		want string
+	}{
+		{name: "alphanumeric", in: "test", want: "test"},
+		{name: "dollar", in: "test-A$xyz%abc@12", want: `test-A\$xyz%abc@12`},
+		{name: "single quote", in: "pa'ss", want: `pa\\'ss`},
+		{name: "backslash", in: `pa\ss`, want: `pa\\\\ss`},
+		{name: "double quote", in: `pa"ss`, want: `pa\"ss`},
+		{name: "backtick", in: "pa`ss", want: "pa\\`ss"},
+		{name: "command substitution", in: "pa$(id)ss", want: `pa\$(id)ss`},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := escapeMongoPassword(tt.in); got != tt.want {
+				t.Errorf("escapeMongoPassword(%q) = %q, want %q", tt.in, got, tt.want)
+			}
+		})
+	}
+}
