@@ -1,4 +1,4 @@
-FROM ghcr.io/netcracker/qubership-backup-daemon-go:fresh_vul_fix
+FROM ghcr.io/netcracker/qubership-backup-daemon-go:0.1.29
 ENV MONGO_HOME=/opt/mongodb-backup
 
 RUN apk update && apk add --no-cache mongodb-tools jq zip unzip bash

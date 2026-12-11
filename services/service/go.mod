@@ -3,7 +3,7 @@ module github.com/Netcracker/qubership-mongodb-supplementary
 go 1.27.5
 
 require (
-	github.com/Netcracker/qubership-credential-manager v0.0.20
+	github.com/Netcracker/qubership-credential-manager v0.0.21
 	github.com/Netcracker/qubership-mongodb-driver v1.0.0
 	github.com/Netcracker/qubership-nosqldb-operator-core v1.0.16
 	go.uber.org/zap v1.28.0
