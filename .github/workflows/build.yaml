@@ -84,7 +84,7 @@ jobs:
           echo "platforms=$(jq -c '.platforms' .github/build-config.cfg)" >> "$GITHUB_OUTPUT"
 
       - name: Create tags for images
-        uses: netcracker/qubership-workflow-hub/actions/metadata-action@cf536587a99a23b3614aa4db4bdbf13cf36059b6 # v2.8.3
+        uses: netcracker/qubership-workflow-hub/actions/metadata-action@bea3f70f0a42c5e19af0ab3d5ea2d64b9114730c # v3.1.0
         id: meta
         with:
           default-template: "{{ref-name}}"
