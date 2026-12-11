@@ -16,7 +16,7 @@ ARG TARGETOS TARGETARCH
 RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -o ./build/_output/bin/dbaas-mongo-adapter \
     -gcflags all=-trimpath=${GOPATH} -asmflags all=-trimpath=${GOPATH} .
 
-FROM alpine:3.25
+FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
 
 ENV OPERATOR=/usr/local/bin/dbaas-mongo-adapter \
     USER_UID=1001 \
