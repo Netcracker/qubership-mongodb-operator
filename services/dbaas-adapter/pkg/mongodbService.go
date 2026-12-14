@@ -52,6 +52,16 @@ type MongoServiceImpl struct {
 
 var _ MongoService = &MongoServiceImpl{}
 
+// retryOnNetworkError retries f on network errors, e.g. a dead pooled connection after a pod restart.
+func retryOnNetworkError(attempts int, delay time.Duration, f func() error) error {
+	err := f()
+	for i := 1; i < attempts && mongo.IsNetworkError(err); i++ {
+		time.Sleep(delay)
+		err = f()
+	}
+	return err
+}
+
 func (r *MongoServiceImpl) RunWithGrants(ctx context.Context, dbName string, ff func(service MongoService) error) (err error) {
 	result, err := r.GrantRole(ctx, dbName, dbOwner)
 	if err != nil {
@@ -160,28 +170,30 @@ func (r *MongoServiceImpl) CreateOrUpdateUser(ctx context.Context, username stri
 				pass:     r.configuration.GetPassword(),
 			}
 
-			logger.Debug(fmt.Sprintf("check streaming user %v exists started", username))
-			exists, err = r.IsUserExist(ctx, &conf, username, database)
-			if err != nil {
-				return err
-			}
-			logger.Debug(fmt.Sprintf("check streaming user %v exists finished", username))
-
-			if exists {
-				callFunc = r.updateUser(ctx, username, pass, database, authDb, role)
-			} else {
-				callFunc = r.createUser(ctx, username, pass, database, authDb, role)
-			}
-
 			logger.Debug(fmt.Sprintf("create/update streaming user %v started", username))
 			client, err := GetMongoClient(&conf)
 			if err != nil {
 				return err
 			}
 
-			_, funcErr := callFunc(client)
-			if funcErr != nil {
-				return funcErr
+			// the check and the write are retried together: a write that failed on the network
+			// may have been applied, so each attempt decides between create and update again
+			err = retryOnNetworkError(3, time.Second, func() error {
+				logger.Debug(fmt.Sprintf("check streaming user %v exists started", username))
+				exists, err := r.IsUserExist(ctx, &conf, username, database)
+				if err != nil {
+					return err
+				}
+				logger.Debug(fmt.Sprintf("check streaming user %v exists finished", username))
+				if exists {
+					_, err = r.updateUser(ctx, username, pass, database, authDb, role)(client)
+				} else {
+					_, err = r.createUser(ctx, username, pass, database, authDb, role)(client)
+				}
+				return err
+			})
+			if err != nil {
+				return err
 			}
 			logger.Debug(fmt.Sprintf("create/update streaming user %v finished", username))
 		}

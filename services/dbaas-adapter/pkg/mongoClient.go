@@ -7,8 +7,8 @@ import (
 	"reflect"
 	"sync"
 
-	mUtils "github.com/Netcracker/qubership-dbaas-mongo/utils"
 	"github.com/Netcracker/qubership-dbaas-adapter-core/pkg/utils"
+	mUtils "github.com/Netcracker/qubership-dbaas-mongo/utils"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
