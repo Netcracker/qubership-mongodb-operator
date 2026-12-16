@@ -268,6 +268,7 @@
         "priorityClassName": { "type": "string" },
         "containerTimeoutSeconds": { "type": "integer" },
         "containerPeriodSeconds": { "type": "integer" },
+        "disableTCMallocPerCPUCaches": { "type": "boolean" },
         "additionalNodeLabels": { "type": "object", "additionalProperties": { "type": "string" } },
         "rootUser": { "type": "string" },
         "rootPassword": { "type": "string" },

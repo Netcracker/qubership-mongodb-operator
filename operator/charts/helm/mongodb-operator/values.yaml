@@ -141,6 +141,8 @@ mongodb:
   containerTimeoutSeconds: 10
   containerPeriodSeconds: 10
 
+  disableTCMallocPerCPUCaches: false
+
   # Key-value node labels for each mongo replica.
   # Example:
   # additionalNodeLabels:
