@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"math/rand"
+	"os"
 	"strconv"
 	"strings"
 
@@ -13,6 +14,7 @@ import (
 	"github.com/Netcracker/qubership-nosqldb-operator-core/pkg/core"
 	coreUtils "github.com/Netcracker/qubership-nosqldb-operator-core/pkg/utils"
 	"go.uber.org/zap"
+	appsv1 "k8s.io/api/apps/v1"
 	v1 "k8s.io/api/core/v1"
 	v12 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -345,7 +347,22 @@ func CreateRuntimeObjectContextWrapper(ctx core.ExecutionContext, object client.
 	helper := ctx.Get(KubernetesHelperImpl).(core.KubernetesHelper)
 	specPointer := &(*spec)
 
+	applyGlibcTunables(object)
+
 	return helper.CreateRuntimeObject(scheme, specPointer, object, meta)
+}
+
+func applyGlibcTunables(object client.Object) {
+	if os.Getenv("MONGO_DISABLE_TCMALLOC_PER_CPU_CACHES") != "true" {
+		return
+	}
+	env := v1.EnvVar{Name: "GLIBC_TUNABLES", Value: "glibc.pthread.rseq=1"}
+	switch o := object.(type) {
+	case *appsv1.StatefulSet:
+		o.Spec.Template.Spec.Containers[0].Env = append(o.Spec.Template.Spec.Containers[0].Env, env)
+	case *v1.ReplicationController:
+		o.Spec.Template.Spec.Containers[0].Env = append(o.Spec.Template.Spec.Containers[0].Env, env)
+	}
 }
 
 func ReadSecret(ctx core.ExecutionContext, name string, namespace string) (*v1.Secret, error) {

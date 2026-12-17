@@ -1624,3 +1624,23 @@ Choose one of the following options:
 ### Recommendations
 
 After upgrading the operator or enabling backup, always verify that `dbaas-mongo-adapter` is reconciled and the backup credentials are mounted. If backup is enabled after the initial deployment, touch a dbaas field or do a rolling restart of the dbaas-mongo-adapter Deployment to force reconciliation.
+
+## Common Issues - MongoDB Fails to Start on Linux Kernel 6.19+
+
+### Description
+
+MongoDB 8.0 exits at startup on Linux kernels 6.19–7.0.13 due to the TCMalloc/rseq incompatibility. The pod log contains a fatal message with id `12257600`:
+
+```text
+MongoDB cannot start: Linux kernel versions 6.19 and newer has a known incompatibility with this version of MongoDB
+```
+
+### How to solve
+
+1. **Permanent fix:** upgrade all nodes to Linux kernel 7.0.14+ (on Ubuntu 26.04, kernel `7.0.0-38-generic` / package `7.0.0-38.38` or newer) and use MongoDB 8.0.37+.
+2. **Temporary workaround:** set `mongodb.disableTCMallocPerCPUCaches: true` in the `mongodb-operator` Helm values and redeploy. The operator adds `GLIBC_TUNABLES=glibc.pthread.rseq=1` to MongoDB containers to bypass the startup check.
+3. **After kernel upgrade:** set `mongodb.disableTCMallocPerCPUCaches: false` and redeploy.
+
+### Recommendations
+
+Prefer the kernel update. The `disableTCMallocPerCPUCaches` workaround is unofficial and may reduce performance under high concurrency; disable it once nodes run kernel 7.0.14+.

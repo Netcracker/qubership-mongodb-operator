@@ -278,8 +278,12 @@ spec:
               value: {{ $deploymentVersion | quote }}
             - name: DEBUG_LOG
               value: {{ .Values.debugLog | quote }}
+            {{- if .Values.mongodb.disableTCMallocPerCPUCaches }}
+            - name: MONGO_DISABLE_TCMALLOC_PER_CPU_CACHES
+              value: "true"
+            {{- end }}
           {{- if ne (.Values.tls.mode) "disabled"}}
-          volumeMounts: 
+          volumeMounts:
             - name:      root-ca
               mountPath: /usr/ssl/
           {{- end }}
