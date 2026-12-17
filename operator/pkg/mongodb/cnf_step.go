@@ -152,6 +152,18 @@ func (r *CreateCNFStep) Execute(ctx core.ExecutionContext) error {
 
 		core.PanicError(err, log.Error, "CNFRS statefulset "+statefulSet.Name+" deletion failed")
 
+		// On upgrade the data pods of this replica index still run and keep the shared
+		// ReadWriteOnce PVC attached to their node. Schedule the config server pod on the
+		// same node, otherwise it cannot attach the volume (Multi-Attach error).
+		pods, err := helperImpl.ListPods(request.Namespace, nil)
+		core.PanicError(err, log.Error, "Cannot list pods to find the node of PVC "+pvcName)
+		if node, found := pvcHolderNode(pods.Items, pvcName); found {
+			log.Info(fmt.Sprintf("PVC %s is used by running pods on node %s, schedule %s on this node",
+				pvcName, node, statefulSet.Name))
+			pinned := withRequiredNode(*affinity, node)
+			statefulSet.Spec.Template.Spec.Affinity = &pinned
+		}
+
 		err = utils.CreateRuntimeObjectContextWrapper(ctx, statefulSet, statefulSet.ObjectMeta)
 		core.PanicError(err, log.Error, "CNFRS"+strconv.Itoa(i)+" statefulset failed")
 
