@@ -85,6 +85,7 @@ For each failure mode below, detailed step-by-step remediation is in the corresp
 
 - **Pods Do Not Start With `context deadline exceeded`:** Container runtime issue. Restart Docker/containerd on the node.
 - **Pods Stuck in Pending State:** Exited init-container cleaned by node cronjob. Delete pods one-by-one and update operator.
+- **MongoDB Fails to Start on Linux Kernel 6.19+:** Log `MongoDB cannot start: Linux kernel versions 6.19 and newer...`. Upgrade nodes to kernel 7.0.14+ (Ubuntu 26.04: `7.0.0-38-generic`+) and MongoDB 8.0.37+; workaround: set `mongodb.disableTCMallocPerCPUCaches: true` (adds `GLIBC_TUNABLES=glibc.pthread.rseq=1`), then disable after kernel upgrade.
 - **Index Build Stuck:** Log `Index build: waiting for next action before completing final phase`. Fix unhealthy replica (resync), retry index build.
 
 ### 9. DBaaS Adapter / Backup Registration Issues
@@ -140,6 +141,7 @@ For each failure mode below, detailed step-by-step remediation is in the corresp
 | `EXPORT_MONGOS` not `false` on standby-side prometheus-exporter | [6. DR Issues - Prometheus Exporter Authentication Errors After Switchover](#6-dr-issues) |
 | `context deadline exceeded` in Events | [8. Pod Startup Issues - Pods Do Not Start](#8-pod-startup-issues) |
 | Pod phase `Pending` (older installations) | [8. Pod Startup Issues - Pods Stuck in Pending](#8-pod-startup-issues) |
+| `MongoDB cannot start: Linux kernel versions 6.19` (id `12257600`) | [8. Pod Startup Issues - MongoDB Fails to Start on Linux Kernel 6.19+](#8-pod-startup-issues) |
 | `Index build: waiting for next action before completing final phase` | [8. Pod Startup Issues - Index Build Stuck](#8-pod-startup-issues) |
 
 ## Using the Full Troubleshooting Guide
@@ -164,6 +166,7 @@ disasterRecovery:
 
 mongodb:
   customDataRSParameters: '["logLevel=0"]'
+  disableTCMallocPerCPUCaches: false
   dataWiredTigerCacheGb: "1.0"
   cnfWiredTigerCacheGb: "0.5"
   singleWiredTigerCacheGb: "0.25"
@@ -218,6 +221,7 @@ kubectl logs <mongodb-backup-daemon-pod> | grep -iE "backup|restore|snapshot|s3|
 6. Test backup/restore and DR failover/switchover regularly in non-production.
 7. Enable TLS in production (`preferTLS`/`requireTLS`).
 8. Keep containerd `LimitNOFILE` >= 64000 on MongoDB worker nodes.
+9. Keep node kernels at 7.0.14+ (Ubuntu 26.04: `7.0.0-38-generic`+) for MongoDB 8; use `mongodb.disableTCMallocPerCPUCaches`
 
 ## Related Documentation
 
