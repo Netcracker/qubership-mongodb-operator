@@ -630,3 +630,35 @@ func TestMongoDbAdministration_CreateDatabase(t *testing.T) {
 		})
 	}
 }
+
+// TestMongoDbAdministration_CreateDatabase_DropOnFailure checks that a database which was only
+// partially created is dropped on the way out, even though the adapter user is not its owner.
+func TestMongoDbAdministration_CreateDatabase_DropOnFailure(t *testing.T) {
+	config := new(MongoConfigurationTest)
+	config.On("GetMongoClient").Return(nil, nil)
+	config.On("GetHost").Return(serverHostname)
+	config.On("GetPort").Return(27017)
+	config.On("GetAuthDb").Return("admin")
+	config.On("IsTLSEnabled").Return(false)
+
+	service := &MongoServiceTest{configuration: config}
+	requestOnCreateDb := generateRequestOnCreateDb(false, true, false)
+	dbName := requestOnCreateDb.DbName
+
+	service.On("CreateOrUpdateUser", mock.Anything, mock.Anything, mock.Anything, mock.Anything, mock.Anything).
+		Return(errors.New("unable to write wire message to network"))
+	service.On("GrantRole", mock.Anything).Return(&mongo.SingleResult{}, nil)
+	service.On("RevokeRole", mock.Anything).Return(&mongo.SingleResult{}, nil)
+	service.On("DropDatabase", dbName).Return(nil)
+
+	dbAdmin := &MongoDbAdministration{mongodService: service, logger: utils.GetLogger(true)}
+	_, _, err := dbAdmin.CreateDatabase(context.Background(), requestOnCreateDb)
+
+	service.AssertExpectations(t)
+	assert.NotNil(t, err)
+	service.AssertCalled(t, "DropDatabase", dbName)
+	service.AssertNumberOfCalls(t, "DropDatabase", 1)
+	// the drop runs with a temporary grant: without it the adapter user is not allowed to drop
+	// the database it has just created
+	service.AssertNumberOfCalls(t, "GrantRole", 1)
+}

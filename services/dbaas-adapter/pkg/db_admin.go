@@ -217,9 +217,16 @@ func (c *MongoDbAdministration) CreateDatabase(ctx context.Context, requestOnCre
 	defer func() {
 		if !dbCreated {
 			logger.Warn(fmt.Sprintf("sharding or setup failed, dropping database %s", logicalDatabaseName))
-			err := c.mongodService.DropDatabase(ctx, logicalDatabaseName)
-			if err != nil {
-				logger.Error(fmt.Sprintf("failed to drop database %s: %v", logicalDatabaseName, err))
+			var dropErr error
+			grantErr := c.mongodService.RunWithGrants(ctx, logicalDatabaseName, func(service MongoService) error {
+				dropErr = service.DropDatabase(ctx, logicalDatabaseName)
+				return dropErr
+			})
+			if dropErr == nil {
+				dropErr = grantErr
+			}
+			if dropErr != nil {
+				logger.Error(fmt.Sprintf("failed to drop database %s: %v", logicalDatabaseName, dropErr))
 			}
 		}
 		logger.Debug("create db request finished")
