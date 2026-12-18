@@ -152,6 +152,15 @@
         "initImage": { "type": "string" },
         "priorityClassName": { "type": "string" },
         "resources": { "$ref": "#/$defs/resourceRequirements" },
+        "securityContext": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "runAsUser": { "type": "integer" },
+            "runAsGroup": { "type": "integer" },
+            "fsGroup": { "type": "integer" }
+          }
+        },
         "affinity": { "$ref": "#/$defs/affinity" }
       }
     },
@@ -237,6 +246,7 @@
         "runAsNonRoot": { "type": "boolean" },
         "fsGroup": { "type": "integer" },
         "runAsUser": { "type": "integer" },
+        "runAsGroup": { "type": "integer" },
         "supplementalGroups": { "type": "string" },
         "seLinuxOptions": { "type": "object", "additionalProperties": true },
         "seccompProfile": {

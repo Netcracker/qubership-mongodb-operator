@@ -17,6 +17,10 @@ operator:
       cpu: 100m
       memory: 128Mi
 # affinity:
+# Pod-level user, group, and fsGroup of the operator pod. Not set by default.
+# securityContext:
+#   runAsUser: 1000
+#   runAsGroup: 1000
 
 global: 
   profile: ""
@@ -96,6 +100,7 @@ recycler:
 podSecurityContext:
   fsGroup: 1001
   runAsUser: 1001
+# runAsGroup: 1001
 # supplementalGroups:
 
 crProcessingDelaySeconds: 0

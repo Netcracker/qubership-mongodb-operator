@@ -42,6 +42,9 @@ spec:
   podSecurityContext:
     fsGroup: {{ .Values.podSecurityContext.fsGroup }}
     runAsUser: {{ .Values.podSecurityContext.runAsUser }}
+    {{- with .Values.podSecurityContext.runAsGroup }}
+    runAsGroup: {{ . }}
+    {{- end }}
     {{- if .Values.podSecurityContext.seLinuxOptions }}
     seLinuxOptions: {{ toYaml .Values.podSecurityContext.seLinuxOptions | nindent 6 }}
     {{- end }}
@@ -369,6 +372,9 @@ spec:
         runAsNonRoot: true
         seccompProfile:
           type: RuntimeDefault
+        {{- with .Values.operator.securityContext }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
       containers:
         - name: {{ .Values.operator.operatorName }}
           # Replace this with the built image name
