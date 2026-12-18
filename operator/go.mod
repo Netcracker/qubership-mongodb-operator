@@ -12,7 +12,7 @@ require (
 	gopkg.in/h2non/gock.v1 v1.1.2
 	k8s.io/api v0.37.4
 	k8s.io/apimachinery v0.37.4
-	k8s.io/client-go v0.37.4
+	k8s.io/client-go v11.0.0+incompatible
 	sigs.k8s.io/controller-runtime v0.25.3
 )
 
