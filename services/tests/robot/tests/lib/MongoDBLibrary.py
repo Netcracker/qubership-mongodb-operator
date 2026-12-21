@@ -250,6 +250,30 @@ class MongoDBLibrary(object):
             return False
 
     @executed
+    def check_rs_healthy(self, **kwargs):
+        """
+        Returns True when the replica set is stable: exactly one PRIMARY, every other member
+        SECONDARY (or ARBITER), and the PRIMARY has the highest priority in the config, so no
+        priority takeover is pending.
+        """
+        status = self._host_repl.admin.command('replSetGetStatus')
+        config = self._host_repl.admin.command('replSetGetConfig')['config']
+        states = {m['name']: m.get('state') for m in status.get('members', [])}
+        primaries = [name for name, state in states.items() if state == 1]
+        not_ready = [name for name, state in states.items() if state not in (1, 2, 7)]
+        if len(primaries) != 1 or not_ready:
+            logger.info(f"Replica set not healthy: primaries={primaries}, not ready={not_ready}")
+            return False
+        priorities = {m['host']: m.get('priority', 1) for m in config.get('members', [])}
+        primary_priority = priorities.get(primaries[0])
+        max_priority = max(priorities.values())
+        if primary_priority != max_priority:
+            logger.info(f"Waiting for priority takeover: primary {primaries[0]} has priority "
+                        f"{primary_priority}, highest is {max_priority}")
+            return False
+        return True
+
+    @executed
     def check_replication(self, scheme, **kwargs):
         all_replicas = self._host_repl.admin.command('replSetGetStatus')
         members = all_replicas['members']
