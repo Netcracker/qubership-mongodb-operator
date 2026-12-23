@@ -5,7 +5,7 @@ go 1.27.5
 require (
 	github.com/Netcracker/qubership-credential-manager v0.0.21
 	github.com/Netcracker/qubership-mongodb-driver v1.0.0
-	github.com/Netcracker/qubership-nosqldb-operator-core v1.0.16
+	github.com/Netcracker/qubership-nosqldb-operator-core v1.0.17-0.20261223055721-e24501e4b7bc
 	go.uber.org/zap v1.28.0
 	k8s.io/api v0.37.4
 	k8s.io/apimachinery v0.37.4
