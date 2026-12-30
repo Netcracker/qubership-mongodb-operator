@@ -1629,7 +1629,7 @@ After upgrading the operator or enabling backup, always verify that `dbaas-mongo
 
 ### Description
 
-MongoDB 8.0 exits at startup on Linux kernels 6.19–7.0.13 due to the TCMalloc/rseq incompatibility (SERVER-121912). The pod log contains a fatal message with id `12257600`:
+MongoDB 8.0 exits at startup on Linux kernels 6.19–7.0.13 due to the TCMalloc/rseq incompatibility. The pod log contains a fatal message with id `12257600`:
 
 ```text
 MongoDB cannot start: Linux kernel versions 6.19 and newer has a known incompatibility with this version of MongoDB
